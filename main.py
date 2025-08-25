@@ -1,27 +1,22 @@
-# Имрот необходимых модулей и библиотек
-from multi_threading import Multi_threading
-from multi_processing import Multi_processing
-from asyncc import Asynс
-import asyncio
+from Exercise_1 import ex_1
+from Exercise_2 import ex_2
+from Exercise_3 import ex_3
 
+def menu():
+    print("Выберите программу для запуска:")
+    print("1 — Проверка доступности IP-адресов")
+    print("2 — Производитель-Потребитель с очередью")
+    print("3 — Асинхронный генератор")
+    choice = input("Ваш выбор: ")
 
-# Функция main
-def main():
-    user_input=input('Какой алгоритм вы хотите использовать:\n'
-    '1 — Многопоточность\n'
-    '2 — Многопроцессорность\n' 
-    '3 — Асинхрон\n')
-    if user_input == '1':
-        process = Multi_threading()
-        process.making_threads()
-    elif user_input == '2':
-        data = list(range(1, 501))
-        process = Multi_processing(20)
-        process.results_of_comparison(data)
-    elif user_input == '3':
-        process = Asynс()
-        asyncio.run(process.handler())
-    
-    
-if __name__ == '__main__':
-    main()
+    if choice == '1':
+        ex_1()
+    elif choice == '2':
+        ex_2()
+    elif choice == '3':
+        ex_3()
+    else:
+        print("Пока в разработке")
+
+if __name__ == "__main__":
+    menu()
