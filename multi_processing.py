@@ -1,0 +1,127 @@
+# Импорт необходимых библиотек
+import multiprocessing
+import time
+import math
+
+
+class Multi_processing:
+    
+    def __init__(self, num_processes):
+        self.num_processes = num_processes
+    
+    # Функция, вычисляющая факториал
+    def calculate_factorial(self,data_chunk):
+        return [math.factorial(x) for x in data_chunk]
+    
+    # Функция, разделения данных
+    def split_data(self, data, num_parts):
+        n = len(data)
+        chunk_size = math.ceil(n / num_parts)
+        return [data[i*chunk_size : min((i+1)*chunk_size, n)] 
+                for i in range(num_parts)]
+    
+    # Синхронное вычисление
+    def calculate_sync(self, data):
+        start = time.time()
+        sync_results = [math.factorial(x) for x in data]
+        sync_time = time.time() - start
+        return sync_results, sync_time
+    
+    # Многопроцессорное вычисление
+    def calculate_parallel(self, data):
+        start = time.time()
+        
+        # Разделение данных на части
+        chunks = self.split_data(data, self.num_processes)
+        
+        # Многопроцессорное вычисление
+        with multiprocessing.Pool(processes=self.num_processes) as pool:
+            chunk_results = pool.map(self.calculate_factorial, chunks)
+            parallel_results = [item for chunk in chunk_results for item in chunk]
+        
+        mp_time = time.time() - start
+        return parallel_results, mp_time
+    
+    def results_of_comparison(self, data):
+    
+        # Синхронное вычисление
+        sync_results, sync_time = self.calculate_sync(data)
+        
+        # Многопроцессорное вычисление
+        parallel_results, mp_time = self.calculate_parallel(data)
+        
+        # Вывод результатов
+        print(f"Синхронное вычисление: {sync_time:.4f} сек")
+        print(f"Многопроцессорное вычисление: {mp_time:.4f} сек")
+        print(f"Адрес в ячейке памяти на результаты: {hex(id(parallel_results))}")
+        
+
+if __name__ == "__main__":
+    data = list(range(1, 501))
+    process = Multi_processing(20)
+    process.results_of_comparison(data)
+
+
+
+
+
+
+
+
+import multiprocessing
+import time
+import math
+
+
+class ParallelCalculator:
+    
+    def __init__(self, worker_count):
+        self.worker_count = worker_count
+    
+    def compute_factorials(self, numbers_batch):
+        """Вычисление факториалов для батча чисел"""
+        return [math.factorial(num) for num in numbers_batch]
+    
+    def divide_workload(self, dataset, segments):
+        """Разделение данных на равные сегменты"""
+        total_size = len(dataset)
+        segment_size = math.ceil(total_size / segments)
+        return [dataset[idx*segment_size : min((idx+1)*segment_size, total_size)] 
+                for idx in range(segments)]
+    
+    def sequential_computation(self, dataset):
+        """Последовательное вычисление"""
+        begin_time = time.time()
+        sequential_output = [math.factorial(num) for num in dataset]
+        elapsed_time = time.time() - begin_time
+        return sequential_output, elapsed_time
+    
+    def concurrent_computation(self, dataset):
+        """Параллельное вычисление с использованием процессов"""
+        begin_time = time.time()
+        
+        workload_segments = self.divide_workload(dataset, self.worker_count)
+        
+        with multiprocessing.Pool(processes=self.worker_count) as executor:
+            segment_outputs = executor.map(self.compute_factorials, workload_segments)
+            concurrent_output = [element for segment in segment_outputs for element in segment]
+        
+        elapsed_time = time.time() - begin_time
+        return concurrent_output, elapsed_time
+    
+    def performance_benchmark(self, dataset):
+        """Сравнение производительности методов"""
+        
+        sequential_output, sequential_duration = self.sequential_computation(dataset)
+        
+        concurrent_output, concurrent_duration = self.concurrent_computation(dataset)
+        
+        print(f"Последовательное выполнение: {sequential_duration:.4f} сек")
+        print(f"Параллельное выполнение: {concurrent_duration:.4f} сек")
+        print(f"Идентификатор результата в памяти: {hex(id(concurrent_output))}")
+        
+
+if __name__ == "__main__":
+    numbers = list(range(1, 501))
+    calculator = ParallelCalculator(20)
+    calculator.performance_benchmark(numbers)
